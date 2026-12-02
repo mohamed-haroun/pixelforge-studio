@@ -16,11 +16,22 @@ RUN apt-get update \
     && docker-php-ext-install pdo_pgsql pdo_mysql zip intl bcmath opcache \
     && apt-get clean && rm -rf /var/lib/apt/lists/*
 
-RUN printf '<Directory /var/www/html/public>\n    Options Indexes FollowSymLinks\n    AllowOverride All\n    Require all granted\n</Directory>\n' > /etc/apache2/conf-available/laravel.conf \
-    && a2enconf laravel \
+RUN printf '%s\n' \
+      '<VirtualHost *:80>' \
+      '    ServerName localhost' \
+      '    DocumentRoot /var/www/html/public' \
+      '    <Directory /var/www/html/public>' \
+      '        Options Indexes FollowSymLinks' \
+      '        AllowOverride All' \
+      '        Require all granted' \
+      '        FallbackResource /index.php' \
+      '    </Directory>' \
+      '    ErrorLog ${APACHE_LOG_DIR}/error.log' \
+      '    CustomLog ${APACHE_LOG_DIR}/access.log combined' \
+      '</VirtualHost>' > /etc/apache2/sites-available/000-default.conf \
     && a2enmod rewrite \
-    && sed -ri -e 's!/var/www/html!/var/www/html/public!g' /etc/apache2/sites-available/*.conf \
-    && sed -ri -e 's!/var/www/!/var/www/html/public!g' /etc/apache2/apache2.conf /etc/apache2/conf-available/*.conf
+    && rm -f /etc/apache2/sites-enabled/000-default.conf \
+    && ln -s /etc/apache2/sites-available/000-default.conf /etc/apache2/sites-enabled/000-default.conf
 
 WORKDIR /var/www/html
 
