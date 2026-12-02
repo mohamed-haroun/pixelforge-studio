@@ -19,7 +19,7 @@ function submit() {
 
         <div class="card p-6">
             <h1 class="text-xl font-semibold tracking-tight">Create your account</h1>
-            <p class="mt-1 text-sm text-slate-500">You start with $2.00 of credit to try things out.</p>
+            <p class="mt-1 text-sm text-ink-500">You start with $2.00 of credit to try things out.</p>
 
             <form class="mt-6 space-y-4" @submit.prevent="submit">
                 <div>
@@ -45,9 +45,9 @@ function submit() {
                 <button type="submit" class="btn-primary w-full" :disabled="form.processing">Create account</button>
             </form>
 
-            <p class="mt-4 text-sm text-slate-500">
+            <p class="mt-4 text-sm text-ink-500">
                 Already have an account?
-                <a href="/login" class="font-semibold text-slate-900 hover:underline">Log in</a>
+                <a href="/login" class="font-semibold text-ink-900 hover:underline">Log in</a>
             </p>
         </div>
     </div>
