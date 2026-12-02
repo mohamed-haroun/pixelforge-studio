@@ -14,6 +14,11 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // Render terminates TLS in front of the container, so trust its forwarded headers;
+        // without this every generated URL (assets, forms, redirects) comes out as http://
+        // and browsers block it as mixed content on an https page.
+        $middleware->trustProxies(at: '*');
+
         $middleware->web(append: [
             HandleInertiaRequests::class,
         ]);
