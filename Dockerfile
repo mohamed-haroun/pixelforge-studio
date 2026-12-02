@@ -54,4 +54,4 @@ RUN chmod +x /usr/local/bin/entrypoint
 EXPOSE 80
 
 ENTRYPOINT ["entrypoint"]
-CMD ["apache2-foreground"]
+CMD ["sh", "-c", "php artisan serve --host=0.0.0.0 --port=${PORT:-80}"]
