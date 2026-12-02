@@ -1,0 +1,29 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::create('pixelforge_events', function (Blueprint $table) {
+            $table->id();
+            // The unique index is what makes a redelivered event a no-op.
+            $table->string('event_id')->unique();
+            $table->string('type')->nullable();
+            $table->string('pixelforge_generation_id')->nullable()->index();
+            $table->unsignedInteger('delivery_attempt')->default(1);
+            $table->json('payload');
+            $table->boolean('applied')->default(false)->index();
+            $table->timestamp('received_at');
+            $table->timestamps();
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('pixelforge_events');
+    }
+};
