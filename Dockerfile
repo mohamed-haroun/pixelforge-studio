@@ -1,6 +1,16 @@
+# --- Front-end assets -------------------------------------------------------
+FROM node:22-alpine AS assets
+
+WORKDIR /app
+COPY package.json package-lock.json ./
+RUN npm ci
+COPY vite.config.js ./
+COPY resources ./resources
+RUN npm run build
+
+# --- Application ------------------------------------------------------------
 FROM php:8.4-apache
 
-# Extensions Laravel needs, plus pdo_pgsql for Postgres.
 RUN apt-get update \
     && apt-get install -y --no-install-recommends libpq-dev libzip-dev libicu-dev unzip \
     && docker-php-ext-install pdo_pgsql pdo_mysql zip intl bcmath opcache \
@@ -18,10 +28,12 @@ COPY composer.json composer.lock ./
 RUN composer install --no-dev --no-scripts --no-autoloader --prefer-dist --no-interaction
 
 COPY . .
+COPY --from=assets /app/public/build ./public/build
 
 RUN composer dump-autoload --optimize \
-    && mkdir -p storage/framework/{cache,sessions,views} storage/logs bootstrap/cache \
-    && chown -R www-data:www-data storage bootstrap/cache
+    && mkdir -p storage/framework/{cache,sessions,views} storage/logs bootstrap/cache database \
+    && touch database/database.sqlite \
+    && chown -R www-data:www-data storage bootstrap/cache database
 
 COPY docker/entrypoint.sh /usr/local/bin/entrypoint
 RUN chmod +x /usr/local/bin/entrypoint
